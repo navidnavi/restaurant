@@ -473,6 +473,28 @@ html,body{touch-action:pan-x pan-y}
 :root[data-rb] .bc.sel{border-color:transparent;box-shadow:0 0 var(--rb-g,8px) -2px var(--rb-1,#ff3b30)}
 :root[data-rb] .bc.sel::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--rb-w,3px);background:conic-gradient(from var(--ang),var(--rb-1,#ff3b30),var(--rb-2,#ffcc00),var(--rb-3,#34c759),var(--rb-4,#0a84ff),var(--rb-1,#ff3b30));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:rbspin var(--rb-s,3s) linear infinite;pointer-events:none}
 @media(prefers-reduced-motion:reduce){:root[data-rb] .bc.sel::after{animation:none}}
+
+/* v28 */
+.cust2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}.cust2 input{margin:0}
+#ut{inset-inline:auto;left:50%;right:auto;width:auto;max-width:92vw;margin:0;padding:8px 8px 11px 14px;border-radius:99px;gap:10px;justify-content:center;background:rgba(28,30,36,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 28px rgba(0,0,0,.32);transform:translate(-50%,26px) scale(.86);transition:transform .4s cubic-bezier(.2,1.5,.3,1),opacity .22s;overflow:hidden}
+#ut.on{transform:translate(-50%,0) scale(1)}
+#ut svg{width:16px;height:16px;fill:none;stroke:#ff6b60;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ut span{font-size:13.5px;font-weight:600}
+#ut button{padding:5px 13px;border-radius:99px;font-size:12.5px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+#ut button:active{background:rgba(255,255,255,.3)}
+#ut .pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18)}
+#ut .pb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ff6b60,#ffb347);transform-origin:right;animation:utp 5s linear forwards}
+@keyframes utp{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.rc,.rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rc{background:var(--rc-bg,#fff);color:var(--rc-c,#000);font-size:var(--rc-fs,15px);line-height:var(--rc-lh,1.7)}
+.rc h3{font-size:var(--rc-h,21px)}
+.rc p{font-size:calc(var(--rc-fs,15px) - 1px)}
+.rc td{font-size:var(--rc-it,15px);font-weight:var(--rc-iw,400)}
+.rc table{border-color:var(--rc-c,#000)}
+.rc .fr{color:var(--rc-c,#000);font-size:calc(var(--rc-fs,15px) - 1px)}
+.rc .tt{font-size:var(--rc-t,19px);background:var(--rc-tb,#000);color:var(--rc-tc,#fff);border-color:var(--rc-tbd,#000)}
+.rcpv{max-height:340px;overflow:auto;border-radius:12px;margin-bottom:6px}
+.fl{display:block;margin-top:12px;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
@@ -722,34 +744,6 @@ function settle(k){const o=S.orders[k];if(!o||!cnt(o))return closeSheet();
  const s=wk(k,curSale);s.no=S.rn++;
  for(const [id,q] of Object.entries(o)){const m=S.menu.find(x=>x.id==id),v=m&&S.inv.find(x=>x.id==m.inv);if(v)v.qty=Math.max(0,+(v.qty-q).toFixed(3))}
  S.sales.push(s);delete S.orders[k];delete S.meta[k];save();closeSheet();render();toast('پرداخت ثبت شد و به تسویه‌شده‌ها رفت')}
-function rcHTML(s){const d=new Date(s.t);
- return `<div class="rc"><h3>${E(S.name)}</h3>${S.addr?`<p>${E(S.addr)}</p>`:''}<p>${d.toLocaleDateString('fa-IR')} - ${d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</p><p>${s.no?'فیش شماره '+fa(s.no)+' | ':''}${E(lb(s.table))}</p>${s.cust&&s.cust.name?`<p>مشتری: ${E(s.cust.name)}</p>`:''}<table>${s.items.map(i=>`<tr><td>${E(i.n)}${i.note?`<br><small style="color:#444">${E(i.note)}</small>`:''}</td><td>${fa(i.q)} ${E(i.u||'')}</td><td>${fa(i.p*i.q)}</td></tr>`).join('')}</table>${feeRows(s)}<div class="tt"><span>مبلغ قابل پرداخت</span><span>${fa(s.total)} تومان</span></div><p style="margin-top:8px">ممنون از انتخاب شما</p></div>`}
-function rcCanvas(s){
- const W=S.paper==57?432:640,sc=2,d=new Date(s.t),ff=(FONTS2[S.font]||FONTS2.v)[1];
- const L=[['c',S.name,40,1]];if(S.addr)L.push(['c',S.addr,24]);
- L.push(['c',d.toLocaleDateString('fa-IR')+' - '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),24],['c',(s.no?'فیش شماره '+fa(s.no)+' | ':'سفارش | ')+lb(s.table),26]);
- if(s.cust&&s.cust.name)L.push(['c','مشتری: '+s.cust.name,26]);
- if(s.extra)L.push(['n','درخواست: '+s.extra,24]);
- L.push(['h']);
- s.items.forEach(i=>{L.push(['r',i.n+' ×'+fa(i.q)+(i.u?' '+i.u:''),30,0,fa(i.p*i.q)]);if(i.note)L.push(['n',i.note,23])});
- L.push(['h']);
- if(s.sub!=null&&(s.svc||s.tk||s.vat))[['جمع اقلام',s.sub],['حق سرویس',s.svc],['بیرون‌بر',s.tk],['ارزش افزوده',s.vat]].forEach(([l,v])=>{if(v)L.push(['r',l,26,0,fa(v)])});
- L.push(['b','مبلغ قابل پرداخت',32,1,fa(s.total)+' تومان'],['c','ممنون از انتخاب شما',24]);
- const rh=x=>x[0]=='h'?24:x[0]=='b'?x[2]*2.1:x[2]*1.65;
- const H=Math.ceil(L.reduce((a,x)=>a+rh(x),0)+40),c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;
- const g=c.getContext('2d');g.scale(sc,sc);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.direction='rtl';g.textBaseline='middle';
- let y=20;
- L.forEach(x=>{if(x[0]=='h'){g.fillRect(16,y+11,W-32,2);y+=24;return}
-  let sz=x[2];const bd=x[3]?'700 ':'400 ',set=z=>{g.font=bd+z+'px '+ff};set(sz);
-  const aw=(x[0]=='r'||x[0]=='b')?g.measureText(x[4]).width+30:0;
-  while(sz>14&&g.measureText(x[1]).width>W-40-aw){sz--;set(sz)}
-  const h=rh(x);
-  if(x[0]=='b'){const bx=16,by=y+6,bw=W-32,bh=h-12,r=14;g.fillStyle='#000';g.beginPath();g.moveTo(bx+r,by);g.arcTo(bx+bw,by,bx+bw,by+bh,r);g.arcTo(bx+bw,by+bh,bx,by+bh,r);g.arcTo(bx,by+bh,bx,by,r);g.arcTo(bx,by,bx+bw,by,r);g.closePath();g.fill();g.fillStyle='#fff';set(x[2]);g.textAlign='right';g.fillText(x[1],W-32,y+h/2);g.textAlign='left';g.fillText(x[4],32,y+h/2);g.fillStyle='#000';y+=h;return}
-  if(x[0]=='c'){g.textAlign='center';g.fillText(x[1],W/2,y+h/2)}
-  else if(x[0]=='n'){g.textAlign='right';g.fillStyle='#555';g.fillText(x[1],W-20,y+h/2);g.fillStyle='#000'}
-  else{g.textAlign='right';g.fillText(x[1],W-20,y+h/2);g.textAlign='left';set(x[2]);g.fillText(x[4],20,y+h/2)}
-  y+=h});
- return c}
 (function(){let el=null,cl=null,tm=null,sx=0,sy=0,on=false;
  const P=e=>e.touches&&e.touches[0]?e.touches[0]:e,rows=()=>[...document.querySelectorAll('#main .mrow')];
  const lift=()=>{on=true;const b=el.getBoundingClientRect();cl=el.cloneNode(true);cl.style.cssText='position:fixed;left:'+b.left+'px;width:'+b.width+'px;top:'+b.top+'px;z-index:60;box-shadow:0 12px 32px rgba(0,0,0,.3);pointer-events:none;transform:scale(1.03);background:var(--card)';document.body.appendChild(cl);el.style.opacity='.25';if(navigator.vibrate)navigator.vibrate(15)};
@@ -779,7 +773,7 @@ function vOrder(){
   return `<div class="it ${q?'sel':''}" role="button" tabindex="0" ${m.img&&m.eye?`data-z="${m.id}"`:''} onclick="add(${m.id},1)">${m.img?`<img decoding="async" src="${imgSrc(m)}" alt="">`:`<div class="ph">${E([...m.name][0]||'')}</div>`}<div class="cap"><b>${E(m.name)}</b><small>${T(m.price)}</small></div>${q?`<span class="bd ${a?'pulse':''}"><span class="dg ${a=='up'?'dgu':a=='dn'?'dgd':''}">${fa(q)}</span></span><button class="mn" onclick="event.stopPropagation();add(${m.id},-1)" aria-label="کم">−</button>`:''}</div>`}).join('');
  return h+'</div>'+(S.menu.length?'':'<p class="empty">منو خالی است. از تنظیمات، بخش منو، غذا اضافه کنید.</p>')}
 function curSale(){const o=S.orders[cur]||{},mt=S.meta[cur]||{},n=mt.notes||{},items=[];let sub=0;
- for(const [id,q] of Object.entries(o)){const m=S.menu.find(x=>x.id==id);if(!m)continue;items.push({n:m.name,q,p:m.price,note:n[id]||'',u:m.unit||'پرس'});sub+=m.price*q}
+ for(const [id,q] of sortIds(Object.keys(o)).map(i=>[i,o[i]])){const m=S.menu.find(x=>x.id==id);if(!m)continue;items.push({n:m.name,q,p:m.price,note:n[id]||'',u:m.unit||'پرس'});sub+=m.price*q}
  const ex=exOf(cur);if(ex){items.push({n:'درخواست اضافه',q:1,p:ex,note:'',u:'',x:1});sub+=ex}
  const c=calc(sub,isTk(cur));
  return {t:Date.now(),table:curLb(),items,sub:c.sub,svc:c.svc,tk:c.tk,vat:c.vat,total:c.total,cust:{name:mt.name||'',phone:mt.phone||''}}}
@@ -791,9 +785,9 @@ function editExtra(){const m=S.meta[cur]||{};form('درخواست اضافه',[{
 function openOrder(){
  const o=S.orders[cur]||{},mt=S.meta[cur]||{},n=mt.notes||{};
  if(!cnt(o))return closeSheet();
- const rows=Object.entries(o).map(([id,q])=>{const m=S.menu.find(x=>x.id==id);if(!m)return'';const op=noteOpen[id];
+ const rows=sortIds(Object.keys(o)).map(id=>[id,o[id]]).map(([id,q])=>{const m=S.menu.find(x=>x.id==id);if(!m)return'';const op=noteOpen[id];
   return `<div class="li" style="flex-wrap:wrap"><div onclick="togNote(${m.id})" style="display:flex;align-items:center;gap:12px;flex:1;cursor:pointer">${m.img?`<img class="th" decoding="async" src="${imgSrc(m)}" alt="">`:''}<div><b>${E(m.name)} <svg class="pn" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></b><small>${T(m.price)}${n[id]&&!op?' - '+E(n[id]):''}</small></div></div><div class="qty"><button onclick="add(${m.id},-1)" aria-label="کم">−</button><span class="${an(m.id)}">${fa(q)}</span><button onclick="add(${m.id},1)" aria-label="زیاد">+</button></div>${op?`<input class="note" id="nt${m.id}" value="${E(n[id]||'')}" oninput="setNote(${m.id},this.value)">`:''}</div>`}).join('');
- sheet(`<div class="sc"><h2>سفارش ${E(curLb())}</h2>${mt.name||mt.phone?`<small>مشتری: ${E(mt.name||'')} ${E(mt.phone||'')}</small>`:''}${rows}<label>درخواست اضافه (تومان)<input type="number" inputmode="numeric" value="${mt.exP||''}" oninput="setExP(this.value)"></label></div><div class="stk"><div id="tt">${totHTML()}</div><div class="row"><button class="ghost" onclick="addMore()">افزودن غذا</button><button class="ghost" onclick="pay()">صدور فیش</button></div><div class="row"><button class="ghost" onclick="kitchenSheet()">ارسال به آشپزخانه</button><button class="ghost" onclick="sendCust(cur)">ارسال به مشتری</button></div><div class="row"><button class="danger" onclick="clr()">لغو سفارش</button></div></div>`)}
+ sheet(`<div class="sc"><h2>سفارش ${E(curLb())}</h2><div class="cust2"><input placeholder="نام مشتری" value="${E(mt.name||'')}" oninput="setMeta('name',this.value)"><input placeholder="شماره موبایل" inputmode="tel" value="${E(mt.phone||'')}" oninput="setMeta('phone',this.value)"></div>${rows}<label>درخواست اضافه (تومان)<input type="number" inputmode="numeric" value="${mt.exP||''}" oninput="setExP(this.value)"></label></div><div class="stk"><div id="tt">${totHTML()}</div><div class="row"><button class="ghost" onclick="addMore()">افزودن غذا</button><button class="ghost" onclick="pay()">صدور فیش</button></div><div class="row"><button class="ghost" onclick="kitchenSheet()">ارسال به آشپزخانه</button><button class="ghost" onclick="sendCust(cur)">ارسال به مشتری</button></div><div class="row"><button class="danger" onclick="clr()">لغو سفارش</button></div></div>`)}
 function showBill(s){const h=rcHTML(s),k=cur;$('#rc').innerHTML=h;
  sheet(`<h2>فیش</h2>${h}<div class="row"><button class="pri" onclick="doPrint()">چاپ فیش</button><button class="ghost" onclick="shareImg(wk('${k}',()=>{const x=curSale();x.no=S.rn;return x}))">اشتراک عکس</button></div><div class="row"><button class="ghost" onclick="sendCust('${k}')">ارسال به مشتری</button></div><div class="row"><button class="paid" onclick="settle('${k}')">پرداخت شده</button></div>`)}
 let custTxt='';
@@ -863,7 +857,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)fsWant()})
  document.addEventListener('click',e=>{if(act||Date.now()-(window.__lp||0)<500){e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.it'))e.preventDefault()})})();
 const TRASH='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>';
-function undo(fn){let e=document.getElementById('ut');if(!e){e=document.createElement('div');e.id='ut';document.body.appendChild(e)}e.innerHTML='<span>حذف شد</span><button>بازگردانی</button>';e.classList.add('on');e.querySelector('button').onclick=()=>{fn();e.classList.remove('on')};clearTimeout(undo.t);undo.t=setTimeout(()=>e.classList.remove('on'),5000)}
+function undo(fn){let e=document.getElementById('ut');if(!e){e=document.createElement('div');e.id='ut';document.body.appendChild(e)}e.innerHTML=TRASH+'<span>حذف شد</span><button>بازگردانی</button><i class="pb"></i>';e.classList.add('on');e.querySelector('button').onclick=()=>{fn();e.classList.remove('on')};clearTimeout(undo.t);undo.t=setTimeout(()=>e.classList.remove('on'),5000)}
 function delLive(k){const o=S.orders[k],m=S.meta[k];delete S.orders[k];delete S.meta[k];save();render();undo(()=>{S.orders[k]=o;if(m)S.meta[k]=m;save();render()})}
 function delSaleQ(i){const s=S.sales.splice(i,1)[0];save();render();undo(()=>{S.sales.splice(i,0,s);save();render()})}
 let mcat='';
@@ -1010,6 +1004,49 @@ function swipeCat(d){
  const end=()=>{if(!el)return;const s=el;el=null;if(!on)return;on=false;s.style.transition='transform .22s ease';
   if(dy>110){s.style.transform='translateY(100%)';setTimeout(()=>{closeSheet()},200)}else{s.style.transform='';setTimeout(()=>{s.style.transition=''},230)}};
  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
+/* v28 receipt look + category-ordered items */
+function sortIds(ids){const cats=[...new Set([...S.cats,...S.menu.map(m=>m.cat)])];const rk=id=>{const i=S.menu.findIndex(m=>m.id==id),m=S.menu[i];return m?(cats.indexOf(m.cat)+1)*100000+i:9e9};return ids.sort((a,b)=>rk(a)-rk(b))}
+const RCD=()=>({fs:15,h:21,it:15,t:19,lh:1.7,c:'#000000',bg:'#ffffff',tb:'#000000',tc:'#ffffff',tbd:'#000000',iw:400,addr:true,dt:true,unit:true,thanks:true,thx:'ممنون از انتخاب شما',phone:''});
+S.rcs=Object.assign(RCD(),S.rcs);
+function rcVars(){const r=S.rcs;return '--rc-fs:'+r.fs+'px;--rc-h:'+r.h+'px;--rc-it:'+r.it+'px;--rc-t:'+r.t+'px;--rc-lh:'+r.lh+';--rc-c:'+r.c+';--rc-bg:'+r.bg+';--rc-tb:'+r.tb+';--rc-tc:'+r.tc+';--rc-tbd:'+r.tbd+';--rc-iw:'+r.iw}
+function demoSale(){return {t:Date.now(),no:S.rn,table:'میز ۱',cust:{name:'نمونه'},items:[{n:'چلو کباب کوبیده',q:2,p:250000,u:'پرس'},{n:'دوغ',q:2,p:25000,u:'عدد',note:'خنک'}],sub:550000,svc:0,tk:0,vat:0,total:550000}}
+function rcHTML(s){const d=new Date(s.t),r=S.rcs;
+ return `<div class="rc" style="${rcVars()}"><h3>${E(S.name)}</h3>${r.addr&&S.addr?`<p>${E(S.addr)}</p>`:''}${r.phone?`<p>${E(r.phone)}</p>`:''}${r.dt?`<p>${d.toLocaleDateString('fa-IR')} - ${d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</p>`:''}<p>${s.no?'فیش شماره '+fa(s.no)+' | ':''}${E(lb(s.table))}</p>${s.cust&&s.cust.name?`<p>مشتری: ${E(s.cust.name)}</p>`:''}<table>${s.items.map(i=>`<tr><td>${E(i.n)}${i.note?`<br><small style="opacity:.7">${E(i.note)}</small>`:''}</td><td>${fa(i.q)}${r.unit&&i.u?' '+E(i.u):''}</td><td>${fa(i.p*i.q)}</td></tr>`).join('')}</table>${feeRows(s)}<div class="tt"><span>مبلغ قابل پرداخت</span><span>${fa(s.total)} تومان</span></div>${r.thanks&&r.thx?`<p style="margin-top:8px">${E(r.thx)}</p>`:''}</div>`}
+function rcCanvas(s){const r=S.rcs,W=S.paper==57?432:640,sc=2,d=new Date(s.t),ff=(FONTS2[S.font]||FONTS2.v)[1];
+ const k=r.fs/15,nm=Math.round(r.h*1.9),bs=Math.round(24*k),it=Math.round(r.it*2),tt=Math.round(r.t*1.7),nt=Math.round(23*k),b2=Math.round(26*k),ib=r.iw>=600?1:0;
+ const L=[['c',S.name,nm,1]];if(r.addr&&S.addr)L.push(['c',S.addr,bs]);if(r.phone)L.push(['c',r.phone,bs]);
+ if(r.dt)L.push(['c',d.toLocaleDateString('fa-IR')+' - '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),bs]);
+ L.push(['c',(s.no?'فیش شماره '+fa(s.no)+' | ':'سفارش | ')+lb(s.table),b2]);
+ if(s.cust&&s.cust.name)L.push(['c','مشتری: '+s.cust.name,b2]);
+ if(s.extra)L.push(['n','درخواست: '+s.extra,bs]);
+ L.push(['h']);
+ s.items.forEach(i=>{L.push(['r',i.n+' ×'+fa(i.q)+(r.unit&&i.u?' '+i.u:''),it,ib,fa(i.p*i.q)]);if(i.note)L.push(['n',i.note,nt])});
+ L.push(['h']);
+ if(s.sub!=null&&(s.svc||s.tk||s.vat))[['جمع اقلام',s.sub],['حق سرویس',s.svc],['بیرون‌بر',s.tk],['ارزش افزوده',s.vat]].forEach(([l,v])=>{if(v)L.push(['r',l,b2,0,fa(v)])});
+ L.push(['b','مبلغ قابل پرداخت',tt,1,fa(s.total)+' تومان']);if(r.thanks&&r.thx)L.push(['c',r.thx,bs]);
+ const lf=1.65*r.lh/1.7,rh=x=>x[0]=='h'?24:x[0]=='b'?x[2]*2.1:x[2]*lf;
+ const H=Math.ceil(L.reduce((a,x)=>a+rh(x),0)+40),c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;
+ const g=c.getContext('2d');g.scale(sc,sc);g.fillStyle=r.bg;g.fillRect(0,0,W,H);g.fillStyle=r.c;g.direction='rtl';g.textBaseline='middle';
+ let y=20;
+ L.forEach(x=>{if(x[0]=='h'){g.fillRect(16,y+11,W-32,2);y+=24;return}
+  let sz=x[2];const bd=x[3]?'700 ':'400 ',set=z=>{g.font=bd+z+'px '+ff};set(sz);
+  const aw=(x[0]=='r'||x[0]=='b')?g.measureText(x[4]).width+30:0;
+  while(sz>14&&g.measureText(x[1]).width>W-40-aw){sz--;set(sz)}
+  const h=rh(x);
+  if(x[0]=='b'){const bx=16,by=y+6,bw=W-32,bh=h-12,rd=14;g.fillStyle=r.tb;g.strokeStyle=r.tbd;g.lineWidth=2;g.beginPath();g.moveTo(bx+rd,by);g.arcTo(bx+bw,by,bx+bw,by+bh,rd);g.arcTo(bx+bw,by+bh,bx,by+bh,rd);g.arcTo(bx,by+bh,bx,by,rd);g.arcTo(bx,by,bx+bw,by,rd);g.closePath();g.fill();g.stroke();g.fillStyle=r.tc;set(x[2]);g.textAlign='right';g.fillText(x[1],W-32,y+h/2);g.textAlign='left';g.fillText(x[4],32,y+h/2);g.fillStyle=r.c;y+=h;return}
+  if(x[0]=='c'){g.textAlign='center';g.fillText(x[1],W/2,y+h/2)}
+  else if(x[0]=='n'){g.globalAlpha=.72;g.textAlign='right';g.fillText(x[1],W-20,y+h/2);g.globalAlpha=1}
+  else{g.textAlign='right';g.fillText(x[1],W-20,y+h/2);g.textAlign='left';set(x[2]);g.fillText(x[4],20,y+h/2)}
+  y+=h});
+ return c}
+function rcSet(k,v){S.rcs[k]=v;const e=document.getElementById('c_'+k);if(e)e.textContent=v;save();const p=document.getElementById('rcpv');if(p)p.innerHTML=rcHTML(demoSale())}
+function rcRst(){S.rcs=RCD();save();render()}
+function rcEditor(){const r=S.rcs;
+ const sl=(k,l,mn,mx,s,u)=>`<div class="sl"><div class="rw"><span>${l}</span><b><i id="c_${k}">${r[k]}</i>${u}</b></div><input type="range" min="${mn}" max="${mx}" step="${s}" value="${r[k]}" oninput="rcSet('${k}',+this.value)"></div>`;
+ const cr=(l,k)=>`<div class="cr"><span>${l}</span><input type="color" value="${r[k]}" oninput="rcSet('${k}',this.value)"></div>`;
+ const tg=(l,k)=>`<label class="tg"><span>${l}</span><input type="checkbox" ${r[k]?'checked':''} onchange="rcSet('${k}',this.checked)"><i></i></label>`;
+ return `<details class="grp" open><summary>ظاهر فیش</summary><div class="gb"><div id="rcpv" class="rcpv">${rcHTML(demoSale())}</div>${sl('fs','اندازه نوشته‌ها',11,22,1,'px')}${sl('h','اندازه نام رستوران',14,34,1,'px')}${sl('it','اندازه آیتم‌ها',11,24,1,'px')}${sl('t','اندازه مبلغ کل',13,30,1,'px')}${sl('lh','فاصله خطوط',1.2,2.4,.1,'')}<div class="cr"><span>وزن نوشته‌ی آیتم‌ها</span><span class="cs"><button class="ch ${r.iw<600?'on':''}" onclick="rcSet('iw',400);render()">عادی</button><button class="ch ${r.iw>=600?'on':''}" onclick="rcSet('iw',700);render()">ضخیم</button></span></div>${cr('رنگ نوشته‌ها','c')}${cr('رنگ کاغذ','bg')}${cr('رنگ کادر مبلغ','tb')}${cr('رنگ نوشته‌ی مبلغ','tc')}${cr('رنگ حاشیه‌ی کادر مبلغ','tbd')}${tg('نمایش آدرس','addr')}${tg('نمایش تاریخ و ساعت','dt')}${tg('نمایش پسوند غذا (پرس، عدد...)','unit')}${tg('نمایش پیام پایان فیش','thanks')}<label class="fl">پیام پایان فیش<input value="${E(r.thx)}" oninput="rcSet('thx',this.value)"></label><label class="fl">شماره تلفن رستوران روی فیش<input inputmode="tel" value="${E(r.phone)}" oninput="rcSet('phone',this.value)"></label><button class="ghost wide" onclick="rcRst()">بازگشت به پیش‌فرض</button></div></details>`}
+const vs9=vSet;vSet=function(){let h=vs9();if(st=='rc')h+=rcEditor();return h};
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 applyPrefs();splash();render();window.__ok=1;
 </script>
